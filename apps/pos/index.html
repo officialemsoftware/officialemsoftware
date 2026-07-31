@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simple POS — EMSoftware App Gallery</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --navy: #0d1b2a; --navy-mid: #112240;
+      --orange: #f97316; --orange-dark: #ea580c;
+      --white: #ffffff; --gray-100: #f1f5f9; --gray-200: #e2e8f0;
+      --gray-400: #94a3b8; --gray-600: #475569;
+      --font: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    }
+    body {
+      font-family: var(--font); background: var(--navy);
+      color: var(--white); min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 2rem 1.25rem;
+    }
+    .card {
+      background: #112240; border: 1px solid rgba(255,255,255,.1);
+      border-radius: 16px; padding: 2.5rem;
+      max-width: 520px; width: 100%; text-align: center;
+    }
+    .icon { font-size: 3.5rem; margin-bottom: 1.25rem; }
+    .badge {
+      display: inline-block; background: rgba(249,115,22,.15);
+      border: 1px solid rgba(249,115,22,.3);
+      color: #fdba74; font-size: .72rem; font-weight: 700;
+      letter-spacing: .08em; text-transform: uppercase;
+      padding: .3rem .85rem; border-radius: 99px; margin-bottom: 1rem;
+    }
+    h1 { font-size: 1.6rem; font-weight: 800; margin-bottom: .6rem; }
+    .subtitle { font-size: .95rem; color: rgba(255,255,255,.55); margin-bottom: 2rem; line-height: 1.7; }
+
+    .info-box {
+      background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1);
+      border-radius: 10px; padding: 1.25rem; margin-bottom: 1.5rem; text-align: left;
+    }
+    .info-box-title {
+      font-size: .7rem; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--gray-400); margin-bottom: .75rem;
+    }
+    .info-list { display: flex; flex-direction: column; gap: .5rem; }
+    .info-row { display: flex; align-items: flex-start; gap: .6rem; font-size: .85rem; color: rgba(255,255,255,.7); }
+    .info-row .dot { color: var(--orange); font-size: 1rem; line-height: 1.3; flex-shrink: 0; }
+
+    .btn-open {
+      display: block; width: 100%;
+      background: var(--orange); color: var(--white);
+      font-size: 1rem; font-weight: 700; padding: .9rem;
+      border-radius: 10px; text-decoration: none;
+      transition: background .2s, transform .2s;
+      margin-bottom: .75rem;
+    }
+    .btn-open:hover { background: var(--orange-dark); transform: translateY(-2px); }
+    .btn-open.placeholder {
+      background: rgba(255,255,255,.08); color: rgba(255,255,255,.4);
+      pointer-events: none; cursor: not-allowed;
+    }
+
+    .btn-back {
+      display: inline-flex; align-items: center; gap: .4rem;
+      font-size: .82rem; color: rgba(255,255,255,.4);
+      text-decoration: none; transition: color .2s;
+      margin-top: .5rem;
+    }
+    .btn-back:hover { color: var(--orange); }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon">🧾</div>
+    <div class="badge">Demo App</div>
+    <h1>Simple POS</h1>
+    <p class="subtitle">
+      Aplikasi kasir mini dengan Google Sheets sebagai database.<br>
+      Dijalankan via Google Apps Script Web App.
+    </p>
+
+    <div class="info-box">
+      <div class="info-box-title">Cara Membuka</div>
+      <div class="info-list">
+        <div class="info-row"><span class="dot">›</span><span>App ini dihosting di Google Apps Script, bukan di sini</span></div>
+        <div class="info-row"><span class="dot">›</span><span>Gunakan Chrome atau Edge (Web Bluetooth hanya didukung di kedua browser ini)</span></div>
+        <div class="info-row"><span class="dot">›</span><span>Pastikan akses HTTPS aktif (sudah otomatis di Apps Script)</span></div>
+        <div class="info-row"><span class="dot">›</span><span>Printer Bluetooth ESC/POS opsional — bisa simpan transaksi tanpa printer</span></div>
+      </div>
+    </div>
+
+    <a href="https://script.google.com/macros/s/AKfycbwoGKhbzAVZFfBJVO2IJdiTr4v8n-gJDaCuYR0ZjSqAgWISH-9kpbKGtNKdKm4e8ek/exec" class="btn-open" id="btnOpen" target="_blank" rel="noopener">
+      🚀 Buka Aplikasi POS
+    </a>
+
+    <a href="../index.html" class="btn-back">
+      ← Kembali ke App Gallery
+    </a>
+  </div>
+
+  <script>
+    const APP_URL = 'https://script.google.com/macros/s/AKfycbwoGKhbzAVZFfBJVO2IJdiTr4v8n-gJDaCuYR0ZjSqAgWISH-9kpbKGtNKdKm4e8ek/exec';
+
+    if (APP_URL) {
+      const btn = document.getElementById('btnOpen');
+      btn.href = APP_URL;
+      btn.classList.remove('placeholder');
+    }
+  </script>
+</body>
+</html>
