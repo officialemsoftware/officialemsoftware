@@ -1,112 +1,778 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Simple POS — EMSoftware App Gallery</title>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root {
-      --navy: #0d1b2a; --navy-mid: #112240;
-      --orange: #f97316; --orange-dark: #ea580c;
-      --white: #ffffff; --gray-100: #f1f5f9; --gray-200: #e2e8f0;
-      --gray-400: #94a3b8; --gray-600: #475569;
-      --font: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
-    }
-    body {
-      font-family: var(--font); background: var(--navy);
-      color: var(--white); min-height: 100vh;
-      display: flex; align-items: center; justify-content: center;
-      padding: 2rem 1.25rem;
-    }
-    .card {
-      background: #112240; border: 1px solid rgba(255,255,255,.1);
-      border-radius: 16px; padding: 2.5rem;
-      max-width: 520px; width: 100%; text-align: center;
-    }
-    .icon { font-size: 3.5rem; margin-bottom: 1.25rem; }
-    .badge {
-      display: inline-block; background: rgba(249,115,22,.15);
-      border: 1px solid rgba(249,115,22,.3);
-      color: #fdba74; font-size: .72rem; font-weight: 700;
-      letter-spacing: .08em; text-transform: uppercase;
-      padding: .3rem .85rem; border-radius: 99px; margin-bottom: 1rem;
-    }
-    h1 { font-size: 1.6rem; font-weight: 800; margin-bottom: .6rem; }
-    .subtitle { font-size: .95rem; color: rgba(255,255,255,.55); margin-bottom: 2rem; line-height: 1.7; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simple POS</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background:#1a1a2e; color:#e0e0e0; min-height:100vh; padding:16px;
+  }
+  .container { max-width:520px; margin:0 auto; }
+  h1 { font-size:1.3rem; text-align:center; margin-bottom:2px; color:#fff; }
+  .subtitle { text-align:center; font-size:0.8rem; color:#888; margin-bottom:16px; }
 
-    .info-box {
-      background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1);
-      border-radius: 10px; padding: 1.25rem; margin-bottom: 1.5rem; text-align: left;
-    }
-    .info-box-title {
-      font-size: .7rem; font-weight: 700; letter-spacing: .1em;
-      text-transform: uppercase; color: var(--gray-400); margin-bottom: .75rem;
-    }
-    .info-list { display: flex; flex-direction: column; gap: .5rem; }
-    .info-row { display: flex; align-items: flex-start; gap: .6rem; font-size: .85rem; color: rgba(255,255,255,.7); }
-    .info-row .dot { color: var(--orange); font-size: 1rem; line-height: 1.3; flex-shrink: 0; }
+  /* Tabs */
+  .tabs { display:flex; gap:8px; margin-bottom:16px; }
+  .tab-btn {
+    flex:1; padding:10px 4px; text-align:center; border-radius:8px; cursor:pointer;
+    background:#16213e; color:#888; font-size:0.78rem; font-weight:600;
+  }
+  .tab-btn.active { background:#3498db; color:#fff; }
+  .tab-content { display:none; }
+  .tab-content.active { display:block; }
 
-    .btn-open {
-      display: block; width: 100%;
-      background: var(--orange); color: var(--white);
-      font-size: 1rem; font-weight: 700; padding: .9rem;
-      border-radius: 10px; text-decoration: none;
-      transition: background .2s, transform .2s;
-      margin-bottom: .75rem;
-    }
-    .btn-open:hover { background: var(--orange-dark); transform: translateY(-2px); }
-    .btn-open.placeholder {
-      background: rgba(255,255,255,.08); color: rgba(255,255,255,.4);
-      pointer-events: none; cursor: not-allowed;
-    }
+  .section { background:#16213e; border-radius:8px; padding:16px; margin-bottom:16px; }
+  .section-title { font-size:0.8rem; text-transform:uppercase; color:#888; margin-bottom:10px; letter-spacing:1px; }
 
-    .btn-back {
-      display: inline-flex; align-items: center; gap: .4rem;
-      font-size: .82rem; color: rgba(255,255,255,.4);
-      text-decoration: none; transition: color .2s;
-      margin-top: .5rem;
-    }
-    .btn-back:hover { color: var(--orange); }
-  </style>
+  input[type="text"], input[type="number"], select {
+    width:100%; padding:10px 12px; background:#0f3460; border:1px solid #333;
+    border-radius:6px; color:#fff; font-size:0.95rem; margin-bottom:10px;
+  }
+  input:focus, select:focus { outline:none; border-color:#3498db; }
+
+  .btn {
+    width:100%; padding:12px; border:none; border-radius:8px; font-size:0.95rem;
+    font-weight:600; cursor:pointer; transition:opacity .2s; margin-bottom:8px;
+  }
+  .btn:active { opacity:.7; }
+  .btn:disabled { opacity:.4; cursor:not-allowed; }
+  .btn-connect { background:#3498db; color:#fff; }
+  .btn-disconnect { background:#e74c3c; color:#fff; }
+  .btn-print { background:#2ecc71; color:#fff; }
+  .btn-add { background:#3498db; color:#fff; }
+  .btn-small { width:auto; padding:6px 10px; font-size:0.78rem; margin-bottom:0; }
+
+  /* Kasir - product list */
+  .barang-item {
+    display:flex; align-items:center; gap:10px; padding:10px; background:#0f3460;
+    border-radius:6px; margin-bottom:8px;
+  }
+  .barang-info { flex:1; min-width:0; }
+  .barang-nama { font-weight:600; font-size:0.92rem; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .barang-harga { font-size:0.78rem; color:#888; }
+  .qty-box { display:flex; align-items:center; gap:6px; flex-shrink:0; }
+  .qty-box button {
+    width:28px; height:28px; border:none; border-radius:6px; background:#1a1a2e; color:#fff;
+    font-size:1rem; cursor:pointer;
+  }
+  .qty-box span { min-width:20px; text-align:center; font-size:0.9rem; }
+
+  .cart-row { display:flex; justify-content:space-between; font-size:0.85rem; padding:4px 0; color:#ccc; }
+  .empty-hint { text-align:center; color:#666; font-size:0.85rem; padding:8px 0; }
+
+  .total-bar {
+    display:flex; justify-content:space-between; align-items:center; padding:14px 16px;
+    background:#0f3460; border-radius:8px; margin-bottom:16px; font-size:1.1rem; font-weight:700;
+  }
+  .total-bar .amount { color:#2ecc71; }
+
+  .status-bar {
+    display:flex; align-items:center; justify-content:center; gap:8px; padding:10px;
+    border-radius:8px; background:#0f3460; margin-bottom:12px; font-size:0.88rem;
+  }
+  .status-dot { width:10px; height:10px; border-radius:50%; background:#e74c3c; transition:background .3s; }
+  .status-dot.connected { background:#2ecc71; box-shadow:0 0 8px #2ecc7188; }
+
+  .receipt-preview {
+    background:#fff; color:#000; font-family:'Courier New', monospace; font-size:0.76rem;
+    padding:14px; border-radius:6px; white-space:pre-wrap; line-height:1.5; margin-bottom:12px;
+  }
+  .log-area {
+    width:100%; height:100px; background:#0a0a1a; border:1px solid #222; border-radius:6px;
+    color:#aaa; padding:8px; font-family:'Courier New', monospace; font-size:0.72rem;
+    overflow-y:auto; white-space:pre-wrap; word-break:break-all;
+  }
+
+  /* Master barang */
+  .form-row { display:flex; gap:8px; }
+  .form-row input { flex:1; }
+  .master-item {
+    display:flex; align-items:center; gap:8px; padding:10px; background:#0f3460;
+    border-radius:6px; margin-bottom:8px;
+  }
+  .master-item .info { flex:1; min-width:0; }
+  .master-item .kode { font-size:0.72rem; color:#888; }
+  .master-item .nama { font-weight:600; font-size:0.92rem; color:#fff; }
+  .master-item .harga { font-size:0.82rem; color:#2ecc71; }
+  .master-item .actions { display:flex; gap:6px; }
+  .actions button.edit { background:#f39c12; color:#fff; }
+  .actions button.del { background:#e74c3c; color:#fff; }
+  .msg { font-size:0.82rem; margin-bottom:10px; padding:8px; border-radius:6px; display:none; }
+  .msg.show { display:block; }
+  .msg.ok { background:#1e4d2b; color:#2ecc71; }
+  .msg.err { background:#4d1e1e; color:#e74c3c; }
+
+  /* Riwayat */
+  .history-item { background:#0f3460; border-radius:6px; padding:10px 12px; margin-bottom:8px; }
+  .history-top { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:6px; }
+  .history-no { font-size:0.72rem; color:#888; }
+  .history-date { font-size:0.78rem; color:#ccc; }
+  .history-total { font-size:0.98rem; font-weight:700; color:#2ecc71; }
+  .history-items { font-size:0.78rem; color:#aaa; margin-bottom:8px; line-height:1.5; }
+  .btn-reprint { background:#3498db; color:#fff; width:auto; padding:8px 14px; font-size:0.8rem; margin-bottom:0; }
+
+  /* Back link */
+  .back-link {
+    display:block; text-align:center; font-size:0.78rem; color:#555;
+    margin-bottom:12px; text-decoration:none;
+  }
+  .back-link:hover { color:#3498db; }
+</style>
 </head>
 <body>
-  <div class="card">
-    <div class="icon">🧾</div>
-    <div class="badge">Demo App</div>
-    <h1>Simple POS</h1>
-    <p class="subtitle">
-      Aplikasi kasir mini dengan Google Sheets sebagai database.<br>
-      Dijalankan via Google Apps Script Web App.
-    </p>
+<div class="container">
+  <a href="../index.html" class="back-link">← App Gallery</a>
+  <h1>Toko Saya</h1>
+  <p class="subtitle">Simple POS</p>
 
-    <div class="info-box">
-      <div class="info-box-title">Cara Membuka</div>
-      <div class="info-list">
-        <div class="info-row"><span class="dot">›</span><span>App ini dihosting di Google Apps Script, bukan di sini</span></div>
-        <div class="info-row"><span class="dot">›</span><span>Gunakan Chrome atau Edge (Web Bluetooth hanya didukung di kedua browser ini)</span></div>
-        <div class="info-row"><span class="dot">›</span><span>Pastikan akses HTTPS aktif (sudah otomatis di Apps Script)</span></div>
-        <div class="info-row"><span class="dot">›</span><span>Printer Bluetooth ESC/POS opsional — bisa simpan transaksi tanpa printer</span></div>
+  <div class="tabs">
+    <div class="tab-btn active" id="tabBtnKasir" onclick="switchTab('kasir')">Kasir</div>
+    <div class="tab-btn" id="tabBtnMaster" onclick="switchTab('master')">Master Barang</div>
+    <div class="tab-btn" id="tabBtnRiwayat" onclick="switchTab('riwayat')">Riwayat</div>
+  </div>
+
+  <!-- ===== TAB KASIR ===== -->
+  <div class="tab-content active" id="tabKasir">
+    <div class="section">
+      <div class="section-title">Pilih Barang</div>
+      <div id="barangList"><div class="empty-hint">Memuat data barang...</div></div>
+    </div>
+
+    <div class="section" id="cartSection" style="display:none;">
+      <div class="section-title">Keranjang</div>
+      <div id="cartRows"></div>
+    </div>
+
+    <div class="total-bar">
+      <span>TOTAL</span>
+      <span class="amount" id="totalAmount">Rp 0</span>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Preview Struk</div>
+      <div class="receipt-preview" id="receiptPreview">Pilih barang untuk melihat preview struk.</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Print</div>
+      <div class="status-bar">
+        <div class="status-dot" id="statusDot"></div>
+        <span id="statusText">Disconnected</span>
+      </div>
+      <button class="btn btn-connect" id="btnConnect" onclick="connectPrinter()">Connect Printer</button>
+      <button class="btn btn-disconnect" id="btnDisconnect" onclick="disconnectPrinter()" style="display:none;">Disconnect</button>
+      <button class="btn btn-print" id="btnPrint" onclick="printStruk()">Simpan Transaksi (tanpa print)</button>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Log</div>
+      <div class="log-area" id="logArea"></div>
+    </div>
+  </div>
+
+  <!-- ===== TAB MASTER BARANG ===== -->
+  <div class="tab-content" id="tabMaster">
+    <div class="section">
+      <div class="section-title" id="formTitle">Tambah Barang</div>
+      <div class="msg" id="masterMsg"></div>
+      <input type="text" id="mKode" placeholder="Kode (mis: BRG001)">
+      <input type="text" id="mNama" placeholder="Nama barang">
+      <input type="number" id="mHarga" placeholder="Harga">
+      <div class="form-row">
+        <button class="btn btn-add" onclick="submitBarang()" id="btnSubmitBarang">Simpan</button>
+        <button class="btn" style="background:#555;color:#fff;display:none;" id="btnCancelEdit" onclick="cancelEdit()">Batal</button>
       </div>
     </div>
 
-    <a href="https://script.google.com/macros/s/AKfycbwoGKhbzAVZFfBJVO2IJdiTr4v8n-gJDaCuYR0ZjSqAgWISH-9kpbKGtNKdKm4e8ek/exec" class="btn-open" id="btnOpen" target="_blank" rel="noopener">
-      🚀 Buka Aplikasi POS
-    </a>
-
-    <a href="../index.html" class="btn-back">
-      ← Kembali ke App Gallery
-    </a>
+    <div class="section">
+      <div class="section-title">Daftar Barang</div>
+      <div id="masterList"><div class="empty-hint">Memuat data barang...</div></div>
+    </div>
   </div>
 
-  <script>
-    const APP_URL = 'https://script.google.com/macros/s/AKfycbwoGKhbzAVZFfBJVO2IJdiTr4v8n-gJDaCuYR0ZjSqAgWISH-9kpbKGtNKdKm4e8ek/exec';
+  <!-- ===== TAB RIWAYAT ===== -->
+  <div class="tab-content" id="tabRiwayat">
+    <div class="section">
+      <div class="section-title">Filter Tanggal</div>
+      <div class="form-row">
+        <input type="date" id="filterTanggal" onchange="renderHistory()">
+        <button class="btn btn-small" style="width:auto;background:#555;color:#fff;" onclick="clearFilterTanggal()">Semua</button>
+      </div>
+    </div>
 
-    if (APP_URL) {
-      const btn = document.getElementById('btnOpen');
-      btn.href = APP_URL;
-      btn.classList.remove('placeholder');
+    <div class="section">
+      <div class="section-title">Riwayat Transaksi</div>
+      <div id="historyList"><div class="empty-hint">Memuat riwayat...</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// =========================================================
+// API via JSONP — menghindari masalah CORS saat fetch() ke
+// Apps Script (Google melakukan redirect yang memblokir CORS).
+// JSONP menggunakan <script> tag sehingga tidak terkena CORS.
+// =========================================================
+
+const API_URL = 'https://script.google.com/macros/s/AKfycbwoGKhbzAVZFfBJVO2IJdiTr4v8n-gJDaCuYR0ZjSqAgWISH-9kpbKGtNKdKm4e8ek/exec';
+
+const TOKO_NAMA   = 'Toko Saya';
+const TOKO_ALAMAT = 'Alamat toko';
+const TOKO_HP     = 'HP: 08xxxxxxxxxx';
+
+let barangData  = [];
+let cart        = {};
+let editingKode = null;
+
+// ===== JSONP API HELPER =====
+function apiCall(action, params = {}) {
+  return new Promise((resolve, reject) => {
+    const cbName = '_cb_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+    const url    = new URL(API_URL);
+
+    url.searchParams.set('action',   action);
+    url.searchParams.set('callback', cbName);
+    for (const [k, v] of Object.entries(params)) {
+      url.searchParams.set(k, String(v));
     }
-  </script>
+
+    const script = document.createElement('script');
+    const timer  = setTimeout(() => {
+      cleanup();
+      reject(new Error('Timeout — server tidak merespons dalam 30 detik'));
+    }, 30000);
+
+    function cleanup() {
+      clearTimeout(timer);
+      delete window[cbName];
+      if (script.parentNode) script.parentNode.removeChild(script);
+    }
+
+    window[cbName] = (data) => { cleanup(); resolve(data); };
+    script.onerror = () => { cleanup(); reject(new Error('Gagal menghubungi server')); };
+    script.src = url.toString();
+    document.head.appendChild(script);
+  });
+}
+
+// ===== TAB SWITCH =====
+function switchTab(tab) {
+  ['kasir','master','riwayat'].forEach(t => {
+    document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+    document.getElementById('tabBtn' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+  });
+  if (tab === 'riwayat') loadHistory();
+}
+
+// ===== LOAD BARANG =====
+async function loadBarang() {
+  try {
+    const res = await apiCall('getBarang');
+    if (res.success) {
+      barangData = res.data;
+      renderBarangList();
+      renderMasterList();
+    } else {
+      log('ERROR load barang: ' + res.message);
+    }
+  } catch (err) {
+    log('ERROR koneksi: ' + err.message);
+    document.getElementById('barangList').innerHTML  = '<div class="empty-hint">Gagal memuat data.</div>';
+    document.getElementById('masterList').innerHTML  = '<div class="empty-hint">Gagal memuat data.</div>';
+  }
+}
+
+function formatNum(n) { return Number(n).toLocaleString('id-ID'); }
+
+// ===== KASIR =====
+function renderBarangList() {
+  const container = document.getElementById('barangList');
+  if (barangData.length === 0) {
+    container.innerHTML = '<div class="empty-hint">Belum ada barang. Tambahkan di tab Master Barang.</div>';
+    return;
+  }
+  container.innerHTML = barangData.map(b => `
+    <div class="barang-item">
+      <div class="barang-info">
+        <div class="barang-nama">${b.nama}</div>
+        <div class="barang-harga">${b.kode} · Rp ${formatNum(b.harga)}</div>
+      </div>
+      <div class="qty-box">
+        <button onclick="changeQty('${b.kode}',-1)">-</button>
+        <span id="qty_${b.kode}">${cart[b.kode] || 0}</span>
+        <button onclick="changeQty('${b.kode}',1)">+</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function changeQty(kode, delta) {
+  const next = Math.max(0, (cart[kode] || 0) + delta);
+  if (next === 0) delete cart[kode]; else cart[kode] = next;
+  const el = document.getElementById('qty_' + kode);
+  if (el) el.textContent = cart[kode] || 0;
+  updateCart();
+}
+
+function getCartItems() {
+  return Object.keys(cart).map(kode => {
+    const b = barangData.find(x => x.kode === kode);
+    return { kode, nama: b.nama, harga: b.harga, qty: cart[kode], subtotal: b.harga * cart[kode] };
+  });
+}
+
+function updateCart() {
+  const items = getCartItems();
+  const cartSection = document.getElementById('cartSection');
+  if (items.length === 0) {
+    cartSection.style.display = 'none';
+  } else {
+    cartSection.style.display = 'block';
+    document.getElementById('cartRows').innerHTML = items.map(i =>
+      `<div class="cart-row"><span>${i.nama} x${i.qty}</span><span>Rp ${formatNum(i.subtotal)}</span></div>`
+    ).join('');
+  }
+  const total = items.reduce((s, i) => s + i.subtotal, 0);
+  document.getElementById('totalAmount').textContent = `Rp ${formatNum(total)}`;
+  updatePreview();
+}
+
+function centerText(text, width) {
+  if (text.length >= width) return text;
+  const pad = Math.floor((width - text.length) / 2);
+  return ' '.repeat(pad) + text;
+}
+function padRight(str, len) {
+  if (str.length >= len) return str.substring(0, len);
+  return str + ' '.repeat(len - str.length);
+}
+
+function buildReceiptText() {
+  const items = getCartItems();
+  const total = items.reduce((s, i) => s + i.subtotal, 0);
+  const W = 32; const SEP = '='.repeat(W); const LINE = '-'.repeat(W);
+  let r = '';
+  r += centerText(TOKO_NAMA, W)    + '\n';
+  r += centerText(TOKO_ALAMAT, W)  + '\n';
+  r += centerText(TOKO_HP, W)      + '\n';
+  r += SEP + '\n';
+  r += centerText(new Date().toLocaleString('id-ID'), W) + '\n';
+  r += LINE + '\n';
+  if (items.length === 0) {
+    r += centerText('(belum ada item)', W) + '\n';
+  } else {
+    items.forEach(i => {
+      r += `${i.nama}\n`;
+      const detail = `  ${i.qty} x Rp${formatNum(i.harga)}`;
+      const sub    = `Rp${formatNum(i.subtotal)}`;
+      r += padRight(detail, W - sub.length) + sub + '\n';
+    });
+  }
+  r += LINE + '\n';
+  const totalStr = `Rp${formatNum(total)}`;
+  r += padRight('TOTAL', W - totalStr.length) + totalStr + '\n';
+  r += SEP + '\n\n';
+  r += centerText('Terima kasih!', W) + '\n';
+  return r;
+}
+
+function updatePreview() {
+  document.getElementById('receiptPreview').textContent = buildReceiptText();
+}
+
+// ===== MASTER BARANG =====
+function renderMasterList() {
+  const container = document.getElementById('masterList');
+  if (barangData.length === 0) {
+    container.innerHTML = '<div class="empty-hint">Belum ada barang.</div>';
+    return;
+  }
+  container.innerHTML = barangData.map(b => `
+    <div class="master-item">
+      <div class="info">
+        <div class="kode">${b.kode}</div>
+        <div class="nama">${b.nama}</div>
+        <div class="harga">Rp ${formatNum(b.harga)}</div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-small edit" onclick="startEdit('${b.kode}')">Edit</button>
+        <button class="btn btn-small del"  onclick="deleteBarangItem('${b.kode}')">Hapus</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function showMasterMsg(text, ok) {
+  const el = document.getElementById('masterMsg');
+  el.textContent = text;
+  el.className = 'msg show ' + (ok ? 'ok' : 'err');
+  setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+async function submitBarang() {
+  const kode  = document.getElementById('mKode').value.trim();
+  const nama  = document.getElementById('mNama').value.trim();
+  const harga = document.getElementById('mHarga').value.trim();
+  if (!kode || !nama || !harga) { showMasterMsg('Kode, Nama, dan Harga wajib diisi.', false); return; }
+
+  const btn = document.getElementById('btnSubmitBarang');
+  btn.disabled = true;
+  try {
+    const res = editingKode
+      ? await apiCall('updateBarang', { kode: editingKode, nama, harga })
+      : await apiCall('addBarang',    { kode, nama, harga });
+
+    if (res.success) {
+      showMasterMsg(editingKode ? 'Barang berhasil diupdate.' : 'Barang berhasil ditambahkan.', true);
+      cancelEdit();
+      await loadBarang();
+    } else {
+      showMasterMsg(res.message || 'Gagal menyimpan.', false);
+    }
+  } catch (err) {
+    showMasterMsg('Error koneksi: ' + err.message, false);
+  }
+  btn.disabled = false;
+}
+
+function startEdit(kode) {
+  const b = barangData.find(x => x.kode === kode);
+  if (!b) return;
+  editingKode = kode;
+  document.getElementById('mKode').value    = b.kode;
+  document.getElementById('mKode').disabled = true;
+  document.getElementById('mNama').value    = b.nama;
+  document.getElementById('mHarga').value   = b.harga;
+  document.getElementById('formTitle').textContent        = 'Edit Barang';
+  document.getElementById('btnCancelEdit').style.display  = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function cancelEdit() {
+  editingKode = null;
+  document.getElementById('mKode').value    = '';
+  document.getElementById('mKode').disabled = false;
+  document.getElementById('mNama').value    = '';
+  document.getElementById('mHarga').value   = '';
+  document.getElementById('formTitle').textContent       = 'Tambah Barang';
+  document.getElementById('btnCancelEdit').style.display = 'none';
+}
+
+async function deleteBarangItem(kode) {
+  if (!confirm(`Hapus barang "${kode}"?`)) return;
+  try {
+    const res = await apiCall('deleteBarang', { kode });
+    if (res.success) { showMasterMsg('Barang dihapus.', true); await loadBarang(); }
+    else showMasterMsg(res.message || 'Gagal menghapus.', false);
+  } catch (err) {
+    showMasterMsg('Error koneksi: ' + err.message, false);
+  }
+}
+
+// ===== RIWAYAT =====
+let historyData   = [];
+let historyLoaded = false;
+
+function toDateInputValue(d) {
+  const dt   = (d instanceof Date) ? d : new Date(d);
+  const yyyy = dt.getFullYear();
+  const mm   = String(dt.getMonth() + 1).padStart(2, '0');
+  const dd   = String(dt.getDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+async function loadHistory() {
+  const container = document.getElementById('historyList');
+  container.innerHTML = '<div class="empty-hint">Memuat riwayat...</div>';
+  try {
+    const res = await apiCall('getTransaksi');
+    if (res.success) {
+      historyData   = res.data.slice().reverse();
+      historyLoaded = true;
+      renderHistory();
+    } else {
+      container.innerHTML = `<div class="empty-hint">Gagal: ${res.message || 'tidak diketahui'}</div>`;
+    }
+  } catch (err) {
+    container.innerHTML = `<div class="empty-hint">Gagal memuat: ${err.message}</div>`;
+    log('ERROR load riwayat: ' + err.message);
+  }
+}
+
+function clearFilterTanggal() {
+  document.getElementById('filterTanggal').value = '';
+  renderHistory();
+}
+
+function renderHistory() {
+  const container = document.getElementById('historyList');
+  if (!historyLoaded) return;
+  const filterVal = document.getElementById('filterTanggal').value;
+  const filtered  = filterVal
+    ? historyData.filter(t => toDateInputValue(t.timestamp) === filterVal)
+    : historyData;
+
+  if (filtered.length === 0) { container.innerHTML = '<div class="empty-hint">Tidak ada transaksi.</div>'; return; }
+
+  container.innerHTML = filtered.map(t => {
+    const realIdx  = historyData.indexOf(t);
+    let items = [];
+    try { items = JSON.parse(t.items); } catch (e) {}
+    const itemsText = items.map(i => `${i.nama} x${i.qty}`).join(', ');
+    const tanggal   = (t.timestamp instanceof Date ? t.timestamp : new Date(t.timestamp)).toLocaleString('id-ID');
+    return `
+      <div class="history-item">
+        <div class="history-top">
+          <div>
+            <div class="history-date">${tanggal}</div>
+            <div class="history-no">${t.noTransaksi}</div>
+          </div>
+          <div class="history-total">Rp ${formatNum(t.total)}</div>
+        </div>
+        <div class="history-items">${itemsText || '-'}</div>
+        <button class="btn btn-reprint" onclick="reprintTransaksi(${realIdx})">Print Ulang</button>
+      </div>
+    `;
+  }).join('');
+}
+
+async function reprintTransaksi(idx) {
+  const t = historyData[idx];
+  if (!t) return;
+  if (!writeCharacteristic) { alert('Printer belum terhubung.'); return; }
+
+  let items = [];
+  try { items = JSON.parse(t.items).map(i => ({ ...i, subtotal: i.harga * i.qty })); }
+  catch (e) { log('ERROR: Data tidak valid.'); return; }
+  if (!items.length) { log('ERROR: Transaksi tidak punya item.'); return; }
+
+  const total   = items.reduce((s, i) => s + i.subtotal, 0);
+  const W       = 32;
+  const tanggal = (t.timestamp instanceof Date ? t.timestamp : new Date(t.timestamp)).toLocaleString('id-ID');
+
+  log(`Print ulang struk ${t.noTransaksi}...`);
+  const cmd = escpos().init()
+    .align(1).bold(true).size(0x01).text(TOKO_NAMA).lf(1)
+    .size(0x00).bold(false)
+    .text(TOKO_ALAMAT).lf(1).text(TOKO_HP).lf(1)
+    .text('='.repeat(W)).lf(1).align(0)
+    .text(tanggal).lf(1)
+    .text('(cetak ulang - ' + t.noTransaksi + ')').lf(1)
+    .text('-'.repeat(W)).lf(1);
+
+  items.forEach(i => {
+    cmd.bold(true).text(i.nama).lf(1).bold(false);
+    const detail = `  ${i.qty} x Rp${formatNum(i.harga)}`;
+    const sub    = `Rp${formatNum(i.subtotal)}`;
+    cmd.text(padRight(detail, W - sub.length) + sub).lf(1);
+  });
+
+  const totalStr = `Rp${formatNum(total)}`;
+  cmd.text('-'.repeat(W)).lf(1).bold(true)
+    .text(padRight('TOTAL', W - totalStr.length) + totalStr).lf(1)
+    .bold(false).text('='.repeat(W)).lf(1)
+    .align(1).lf(1).text('Terima kasih!').lf(3).cut();
+
+  await sendData(cmd.build());
+  log(`Struk ${t.noTransaksi} berhasil dicetak ulang.`);
+}
+
+// ===== BLUETOOTH PRINTER =====
+let device = null, server = null, writeCharacteristic = null;
+
+const PRINTER_SERVICE_UUIDS = [
+  '000018f0-0000-1000-8000-00805f9b34fb',
+  '0000ff00-0000-1000-8000-00805f9b34fb',
+  '49535343-fe7d-4ae5-8fa9-9fafd205e455',
+  '0000ffe0-0000-1000-8000-00805f9b34fb',
+];
+const PRINTER_CHAR_UUIDS = [
+  '00002af1-0000-1000-8000-00805f9b34fb',
+  '0000ff02-0000-1000-8000-00805f9b34fb',
+  '49535343-8841-43f4-a8d4-ecbe34729bb3',
+  '0000ffe1-0000-1000-8000-00805f9b34fb',
+];
+
+function log(msg) {
+  const area = document.getElementById('logArea');
+  area.textContent += `[${new Date().toLocaleTimeString()}] ${msg}\n`;
+  area.scrollTop = area.scrollHeight;
+}
+
+function setConnected(connected, name) {
+  document.getElementById('btnConnect').style.display    = connected ? 'none'  : 'block';
+  document.getElementById('btnDisconnect').style.display = connected ? 'block' : 'none';
+  document.getElementById('btnPrint').textContent = connected
+    ? 'Simpan & Print Struk' : 'Simpan Transaksi (tanpa print)';
+  document.getElementById('statusDot').classList.toggle('connected', connected);
+  document.getElementById('statusText').textContent = connected ? `Connected: ${name}` : 'Disconnected';
+}
+
+async function connectPrinter() {
+  try {
+    log('Scanning Bluetooth printers...');
+    device = await navigator.bluetooth.requestDevice({
+      acceptAllDevices: true,
+      optionalServices: PRINTER_SERVICE_UUIDS,
+    });
+    log(`Device: ${device.name || 'Unknown'}`);
+    device.addEventListener('gattserverdisconnected', () => {
+      log('Printer disconnected.'); setConnected(false); writeCharacteristic = null;
+    });
+
+    server = await device.gatt.connect();
+    log('GATT connected. Discovering services...');
+
+    let service = null;
+    for (const uuid of PRINTER_SERVICE_UUIDS) {
+      try { service = await server.getPrimaryService(uuid); log(`Service: ${uuid}`); break; }
+      catch (e) {}
+    }
+    if (!service) {
+      log('No known service. Listing all...');
+      const services = await server.getPrimaryServices();
+      for (const s of services) {
+        log(`  Service: ${s.uuid}`);
+        for (const c of await s.getCharacteristics()) {
+          const props = [];
+          if (c.properties.write) props.push('write');
+          if (c.properties.writeWithoutResponse) props.push('writeNoResp');
+          log(`    Char: ${c.uuid} [${props.join(', ')}]`);
+        }
+      }
+      return;
+    }
+
+    writeCharacteristic = null;
+    for (const uuid of PRINTER_CHAR_UUIDS) {
+      try {
+        const c = await service.getCharacteristic(uuid);
+        if (c.properties.write || c.properties.writeWithoutResponse) {
+          writeCharacteristic = c; log(`Char: ${uuid}`); break;
+        }
+      } catch (e) {}
+    }
+    if (!writeCharacteristic) {
+      for (const c of await service.getCharacteristics()) {
+        if (c.properties.write || c.properties.writeWithoutResponse) { writeCharacteristic = c; break; }
+      }
+    }
+    if (!writeCharacteristic) { log('ERROR: No writable characteristic found.'); return; }
+    setConnected(true, device.name || 'Printer');
+    log('Ready to print!');
+  } catch (err) {
+    log(`Error: ${err.message}`);
+  }
+}
+
+function disconnectPrinter() {
+  if (device && device.gatt.connected) device.gatt.disconnect();
+  setConnected(false); writeCharacteristic = null;
+  log('Disconnected.');
+}
+
+async function sendData(data) {
+  if (!writeCharacteristic) { log('ERROR: Not connected.'); return; }
+  const chunkSize = 100;
+  for (let i = 0; i < data.length; i += chunkSize) {
+    const chunk = data.slice(i, i + chunkSize);
+    try {
+      if (writeCharacteristic.properties.writeWithoutResponse)
+        await writeCharacteristic.writeValueWithoutResponse(chunk);
+      else
+        await writeCharacteristic.writeValueWithResponse(chunk);
+    } catch (err) {
+      log(`Write error at byte ${i}: ${err.message}`); return;
+    }
+  }
+}
+
+function escpos() {
+  const parts = [];
+  return {
+    init()       { parts.push(new Uint8Array([0x1B,0x40])); return this; },
+    lf(n=1)      { for (let i=0;i<n;i++) parts.push(new Uint8Array([0x0A])); return this; },
+    bold(on)     { parts.push(new Uint8Array([0x1B,0x45,on?0x01:0x00])); return this; },
+    align(a)     { parts.push(new Uint8Array([0x1B,0x61,a])); return this; },
+    size(s)      { parts.push(new Uint8Array([0x1D,0x21,s])); return this; },
+    text(str)    { parts.push(new TextEncoder().encode(str)); return this; },
+    cut()        { parts.push(new Uint8Array([0x1D,0x56,0x01])); return this; },
+    build() {
+      const total  = parts.reduce((s,p) => s+p.length, 0);
+      const result = new Uint8Array(total);
+      let offset   = 0;
+      for (const p of parts) { result.set(p, offset); offset += p.length; }
+      return result;
+    }
+  };
+}
+
+async function printStruk() {
+  const items = getCartItems();
+  if (!items.length) { log('ERROR: Keranjang masih kosong.'); return; }
+
+  const total = items.reduce((s, i) => s + i.subtotal, 0);
+  const W     = 32;
+
+  log('Menyimpan transaksi...');
+  try {
+    const res = await apiCall('saveTransaksi', {
+      items: JSON.stringify(items.map(i => ({ kode:i.kode, nama:i.nama, qty:i.qty, harga:i.harga }))),
+      total: total
+    });
+    if (res.success) log(`Tersimpan: ${res.noTransaksi}`);
+    else log('WARNING: Gagal simpan - ' + res.message);
+  } catch (err) {
+    log('WARNING: Gagal simpan - ' + err.message);
+  }
+
+  if (writeCharacteristic) {
+    log('Printing...');
+    const cmd = escpos().init()
+      .align(1).bold(true).size(0x01).text(TOKO_NAMA).lf(1)
+      .size(0x00).bold(false)
+      .text(TOKO_ALAMAT).lf(1).text(TOKO_HP).lf(1)
+      .text('='.repeat(W)).lf(1).align(0)
+      .text(new Date().toLocaleString('id-ID')).lf(1)
+      .text('-'.repeat(W)).lf(1);
+
+    items.forEach(i => {
+      cmd.bold(true).text(i.nama).lf(1).bold(false);
+      const detail = `  ${i.qty} x Rp${formatNum(i.harga)}`;
+      const sub    = `Rp${formatNum(i.subtotal)}`;
+      cmd.text(padRight(detail, W - sub.length) + sub).lf(1);
+    });
+
+    const totalStr = `Rp${formatNum(total)}`;
+    cmd.text('-'.repeat(W)).lf(1).bold(true)
+      .text(padRight('TOTAL', W - totalStr.length) + totalStr).lf(1)
+      .bold(false).text('='.repeat(W)).lf(1)
+      .align(1).lf(1).text('Terima kasih!').lf(3).cut();
+
+    await sendData(cmd.build());
+    log('Struk terkirim!');
+  } else {
+    log('Printer tidak terhubung — transaksi disimpan tanpa print.');
+  }
+
+  cart = {};
+  renderBarangList();
+  updateCart();
+}
+
+// ===== INIT =====
+loadBarang();
+updatePreview();
+
+if (!navigator.bluetooth) {
+  log('WARNING: Web Bluetooth tidak didukung. Gunakan Chrome/Edge + HTTPS.');
+  document.getElementById('btnConnect').disabled = true;
+} else {
+  log('Web Bluetooth tersedia. Siap.');
+}
+</script>
 </body>
 </html>
